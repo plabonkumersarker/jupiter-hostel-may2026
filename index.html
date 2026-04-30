@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>জুপিটার ছাত্রাবাস · May 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #ffffff;
+    --gray-50:  #f7f7f7;
+    --gray-100: #ebebeb;
+    --gray-200: #d6d6d6;
+    --gray-400: #999999;
+    --gray-600: #555555;
+    --mono: 'DM Mono', monospace;
+    --sans: 'DM Sans', sans-serif;
+    --bn:   'Noto Sans Bengali', sans-serif;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--white);
+    color: var(--black);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* ─── SCREENS ─── */
+  .screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity .45s ease, transform .45s ease;
+    pointer-events: none;
+    position: absolute;
+    width: 100%;
+    top: 0; left: 0;
+  }
+  .screen.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+    position: relative;
+  }
+  .screen.exit {
+    opacity: 0;
+    transform: translateY(-16px);
+    pointer-events: none;
+  }
+
+  /* ─── SELECTION SCREEN ─── */
+  #screen-select {
+    padding: 0;
+  }
+
+  .select-header {
+    padding: 52px 28px 32px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+
+  .select-header .kicker {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .select-header .kicker::before {
+    content: '';
+    display: inline-block;
+    width: 20px; height: 1px;
+    background: var(--gray-400);
+  }
+
+  .select-header h1 {
+    font-family: var(--bn);
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--black);
+    line-height: 1.2;
+    letter-spacing: -0.5px;
+  }
+
+  .select-header h1 span {
+    display: block;
+    font-size: 16px;
+    font-weight: 300;
+    color: var(--gray-400);
+    font-family: var(--sans);
+    margin-top: 6px;
+    letter-spacing: 0;
+  }
+
+  .select-prompt {
+    padding: 28px 28px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gray-400);
+  }
+
+  .name-grid {
+    padding: 0 20px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .name-card {
+    border: 1px solid var(--gray-100);
+    border-radius: 16px;
+    padding: 22px 18px;
+    cursor: pointer;
+    background: var(--white);
+    transition: background .18s ease, border-color .18s ease, transform .18s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  .name-card:hover, .name-card:active {
+    background: var(--black);
+    border-color: var(--black);
+    transform: scale(0.98);
+  }
+
+  .name-card:hover .card-name,
+  .name-card:active .card-name { color: var(--white); }
+
+  .name-card:hover .card-total,
+  .name-card:active .card-total { color: rgba(255,255,255,0.5); }
+
+  .name-card:hover .card-arrow,
+  .name-card:active .card-arrow { color: rgba(255,255,255,0.7); }
+
+  .card-name {
+    font-family: var(--bn);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--black);
+    transition: color .18s ease;
+    line-height: 1.2;
+  }
+
+  .card-total {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--gray-400);
+    transition: color .18s ease;
+  }
+
+  .card-arrow {
+    margin-top: 4px;
+    font-size: 18px;
+    color: var(--gray-200);
+    transition: color .18s ease;
+  }
+
+  /* ─── DETAIL SCREEN ─── */
+  #screen-detail {
+    background: var(--white);
+    min-height: 100vh;
+  }
+
+  .detail-nav {
+    padding: 20px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+
+  .back-btn {
+    width: 36px; height: 36px;
+    border: 1px solid var(--gray-200);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    color: var(--black);
+    background: var(--white);
+    transition: background .15s, color .15s;
+    -webkit-tap-highlight-color: transparent;
+    flex-shrink: 0;
+  }
+
+  .back-btn:hover { background: var(--black); color: var(--white); border-color: var(--black); }
+
+  .nav-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gray-400);
+  }
+
+  /* Hero name area */
+  .detail-hero {
+    padding: 36px 28px 30px;
+    border-bottom: 1px solid var(--gray-100);
+    position: relative;
+  }
+
+  .detail-month {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    margin-bottom: 10px;
+  }
+
+  .detail-name {
+    font-family: var(--bn);
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--black);
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+
+  .detail-subtitle {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--gray-400);
+    font-weight: 400;
+  }
+
+  /* Calculation Steps */
+  .calc-section {
+    padding: 32px 28px;
+  }
+
+  .calc-section-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gray-400);
+    margin-bottom: 24px;
+  }
+
+  .calc-step {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--gray-100);
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity .4s ease, transform .4s ease;
+  }
+
+  .calc-step.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .step-left {}
+
+  .step-label {
+    font-family: var(--bn);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--black);
+    display: block;
+    line-height: 1.3;
+  }
+
+  .step-desc {
+    font-size: 11px;
+    color: var(--gray-400);
+    margin-top: 3px;
+    display: block;
+    font-weight: 400;
+  }
+
+  .step-amount {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--black);
+    white-space: nowrap;
+    letter-spacing: -0.5px;
+  }
+
+  .step-amount.add { color: var(--black); }
+  .step-amount.red { color: #c0392b; }
+  .step-amount.green { color: #1a7a4a; }
+
+  .step-operator {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--gray-400);
+    display: block;
+    text-align: right;
+    margin-bottom: 2px;
+  }
+
+  /* Total reveal */
+  .total-reveal {
+    margin: 28px 0 0;
+    padding: 28px;
+    background: var(--black);
+    border-radius: 20px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity .5s ease, transform .5s ease;
+  }
+
+  .total-reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .total-reveal-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 12px;
+  }
+
+  .total-reveal-amount {
+    font-family: var(--mono);
+    font-size: 48px;
+    font-weight: 500;
+    color: var(--white);
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+
+  .total-reveal-currency {
+    font-size: 24px;
+    color: rgba(255,255,255,0.45);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+
+  .total-reveal-note {
+    margin-top: 14px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.35);
+    font-weight: 400;
+    line-height: 1.5;
+  }
+
+  .total-reveal-note strong {
+    color: rgba(255,255,255,0.6);
+    font-weight: 500;
+  }
+
+  /* Status pill */
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-top: 10px;
+    border: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255,255,255,0.7);
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+  }
+
+  /* Progress bar animation */
+  .progress-bar-wrap {
+    height: 2px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: rgba(255,255,255,0.4);
+    border-radius: 2px;
+    width: 0%;
+    transition: width 1.6s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* Footer */
+  .detail-footer {
+    padding: 24px 28px 48px;
+    opacity: 0;
+    transition: opacity .5s ease;
+  }
+
+  .detail-footer.visible { opacity: 1; }
+
+  .footer-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 12px;
+    color: var(--gray-400);
+  }
+
+  .footer-row:last-child { border-bottom: none; }
+  .footer-row strong { color: var(--black); font-weight: 500; font-family: var(--mono); font-size: 12px; }
+
+  /* Counter animation */
+  @keyframes blink-cursor {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .counter-cursor {
+    display: inline-block;
+    width: 2px; height: 1em;
+    background: currentColor;
+    vertical-align: middle;
+    margin-left: 2px;
+    animation: blink-cursor .7s step-end infinite;
+  }
+
+  /* Divider line draw */
+  .divider-draw {
+    height: 1px;
+    background: var(--black);
+    width: 0;
+    transition: width .6s cubic-bezier(.4,0,.2,1);
+    margin: 4px 0 20px;
+  }
+  .divider-draw.drawn { width: 100%; }
+</style>
+</head>
+<body>
+
+<!-- ══ SCREEN 1: SELECT ══ -->
+<div class="screen active" id="screen-select">
+
+  <div class="select-header">
+    <div class="kicker">May 2026</div>
+    <h1>
+      জুপিটার ছাত্রাবাস
+      <span>Select your name to see your due</span>
+    </h1>
+  </div>
+
+  <div class="select-prompt">Residents</div>
+
+  <div class="name-grid" id="name-grid">
+    <!-- injected by JS -->
+  </div>
+
+</div>
+
+<!-- ══ SCREEN 2: DETAIL ══ -->
+<div class="screen" id="screen-detail">
+
+  <div class="detail-nav">
+    <button class="back-btn" id="back-btn" aria-label="Back">&#8592;</button>
+    <div class="nav-label">জুপিটার ছাত্রাবাস</div>
+  </div>
+
+  <div class="detail-hero">
+    <div class="detail-month">May 2026 · Statement</div>
+    <div class="detail-name" id="d-name">—</div>
+    <div class="detail-subtitle" id="d-subtitle">Calculating your dues…</div>
+  </div>
+
+  <div class="calc-section">
+    <div class="calc-section-label">Breakdown</div>
+
+    <div class="calc-step" id="step-rent">
+      <div class="step-left">
+        <span class="step-label">সকল ভাড়া</span>
+        <span class="step-desc">Monthly room rent</span>
+      </div>
+      <div>
+        <span class="step-operator">৳</span>
+        <span class="step-amount add" id="amt-rent">0</span>
+      </div>
+    </div>
+
+    <div class="calc-step" id="step-bonus">
+      <div class="step-left">
+        <span class="step-label">খালা বোনাস</span>
+        <span class="step-desc">Vacant room bonus added</span>
+      </div>
+      <div>
+        <span class="step-operator">+ ৳</span>
+        <span class="step-amount add" id="amt-bonus">0</span>
+      </div>
+    </div>
+
+    <div class="calc-step" id="step-bakeyaa">
+      <div class="step-left">
+        <span class="step-label" id="bakeyaa-label">বকেয়া</span>
+        <span class="step-desc" id="bakeyaa-desc">—</span>
+      </div>
+      <div>
+        <span class="step-operator" id="bakeyaa-op">৳</span>
+        <span class="step-amount" id="amt-bakeyaa">0</span>
+      </div>
+    </div>
+
+    <div class="divider-draw" id="divider-draw"></div>
+
+    <div class="total-reveal" id="total-reveal">
+      <div class="total-reveal-label">Total Due · May 2026</div>
+      <div class="total-reveal-amount">
+        <span class="total-reveal-currency">৳ </span><span id="amt-total">0</span>
+      </div>
+      <div class="status-pill" id="status-pill">
+        <span class="status-dot"></span>
+        <span id="status-text">Pending</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progress-bar"></div>
+      </div>
+      <div class="total-reveal-note" id="total-note">—</div>
+    </div>
+  </div>
+
+  <div class="detail-footer" id="detail-footer">
+    <div class="footer-row">
+      <span>Managed by</span><strong>প্লাবন</strong>
+    </div>
+    <div class="footer-row">
+      <span>Total residents</span><strong>6</strong>
+    </div>
+    <div class="footer-row">
+      <span>Collective due</span><strong>৳ 26,862</strong>
+    </div>
+    <div class="footer-row">
+      <span>Record</span><strong>Official · May 2026</strong>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const DATA = [
+    { name: 'অরূপ দা',  rent: 3935, bonus: 167, bakeyaa: -986,  total: 5088 },
+    { name: 'অমৃত দা',  rent: 3935, bonus: 167, bakeyaa:  1431, total: 2671 },
+    { name: 'প্লাবন দা', rent: 4555, bonus: 167, bakeyaa: -37,   total: 4759 },
+    { name: 'অমিত দা',  rent: 4555, bonus: 167, bakeyaa: -55,   total: 4777 },
+    { name: 'রিমন দা',  rent: 4435, bonus: 167, bakeyaa: -224,  total: 4826 },
+    { name: 'শাওন দা',  rent: 4435, bonus: 167, bakeyaa: -139,  total: 4741 },
+  ];
+
+  const fmt = n => n.toLocaleString('en-IN');
+
+  // ── Build name grid ──
+  const grid = document.getElementById('name-grid');
+  DATA.forEach((p, i) => {
+    const card = document.createElement('button');
+    card.className = 'name-card';
+    card.innerHTML = `
+      <span class="card-name">${p.name}</span>
+      <span class="card-total">৳ ${fmt(p.total)}</span>
+      <span class="card-arrow">→</span>
+    `;
+    card.addEventListener('click', () => openDetail(i));
+    grid.appendChild(card);
+  });
+
+  // ── Screen transitions ──
+  const screenSelect = document.getElementById('screen-select');
+  const screenDetail = document.getElementById('screen-detail');
+
+  document.getElementById('back-btn').addEventListener('click', () => {
+    screenDetail.classList.remove('active');
+    screenDetail.classList.add('exit');
+    setTimeout(() => {
+      screenDetail.classList.remove('exit');
+      screenSelect.classList.add('active');
+      window.scrollTo(0, 0);
+    }, 380);
+  });
+
+  // ── Counter animation ──
+  function countUp(el, target, duration = 900, prefix = '') {
+    const start = performance.now();
+    const startVal = 0;
+    function tick(now) {
+      const p = Math.min((now - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      const current = Math.round(startVal + ease * target);
+      el.textContent = prefix + fmt(current);
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  // ── Open detail ──
+  async function openDetail(idx) {
+    const p = DATA[idx];
+
+    // Reset
+    ['step-rent','step-bonus','step-bakeyaa'].forEach(id =>
+      document.getElementById(id).classList.remove('visible'));
+    document.getElementById('total-reveal').classList.remove('visible');
+    document.getElementById('detail-footer').classList.remove('visible');
+    document.getElementById('divider-draw').classList.remove('drawn');
+    document.getElementById('progress-bar').style.width = '0%';
+    document.getElementById('amt-rent').textContent = '0';
+    document.getElementById('amt-bonus').textContent = '0';
+    document.getElementById('amt-bakeyaa').textContent = '0';
+    document.getElementById('amt-total').textContent = '0';
+
+    // Fill static content
+    document.getElementById('d-name').textContent = p.name;
+    document.getElementById('d-subtitle').textContent =
+      'Jupiter Hostel · Room statement for May 2026';
+
+    // Bakeyaa logic
+    const isBakeyaaDebt = p.bakeyaa < 0;
+    const bakeyaaAbs = Math.abs(p.bakeyaa);
+    const bakeyaaEl = document.getElementById('amt-bakeyaa');
+    const bakeyaaOp = document.getElementById('bakeyaa-op');
+    const bakeyaaLabel = document.getElementById('bakeyaa-label');
+    const bakeyaaDesc = document.getElementById('bakeyaa-desc');
+
+    if (isBakeyaaDebt) {
+      bakeyaaOp.textContent = '+ ৳';
+      bakeyaaEl.className = 'step-amount add';
+      bakeyaaLabel.textContent = 'বকেয়া (পাওনা)';
+      bakeyaaDesc.textContent = 'Previous unpaid balance added';
+    } else {
+      bakeyaaOp.textContent = '− ৳';
+      bakeyaaEl.className = 'step-amount green';
+      bakeyaaLabel.textContent = 'বকেয়া (অগ্রিম)';
+      bakeyaaDesc.textContent = 'Advance payment deducted';
+    }
+
+    // Total note
+    const maxTotal = Math.max(...DATA.map(d => d.total));
+    const percent = Math.round((p.total / maxTotal) * 100);
+    document.getElementById('total-note').innerHTML =
+      `Your share is <strong>৳ ${fmt(p.total)}</strong> out of the collective ৳ 26,862 for May. ` +
+      (isBakeyaaDebt
+        ? `Includes ৳ ${fmt(bakeyaaAbs)} carried over from last month.`
+        : `You saved ৳ ${fmt(bakeyaaAbs)} from your advance payment.`);
+
+    document.getElementById('status-text').textContent =
+      isBakeyaaDebt ? 'Includes carried balance' : 'Advance credited';
+
+    // Transition screens
+    screenSelect.classList.remove('active');
+    await delay(50);
+    screenDetail.classList.add('active');
+    window.scrollTo(0, 0);
+
+    // ── Animated steps ──
+    await delay(320);
+
+    // Step 1 — rent
+    document.getElementById('step-rent').classList.add('visible');
+    countUp(document.getElementById('amt-rent'), p.rent, 700);
+
+    await delay(600);
+
+    // Step 2 — bonus
+    document.getElementById('step-bonus').classList.add('visible');
+    countUp(document.getElementById('amt-bonus'), p.bonus, 500);
+
+    await delay(550);
+
+    // Step 3 — bakeyaa
+    document.getElementById('step-bakeyaa').classList.add('visible');
+    countUp(bakeyaaEl, bakeyaaAbs, 600);
+
+    await delay(650);
+
+    // Divider draws
+    document.getElementById('divider-draw').classList.add('drawn');
+
+    await delay(700);
+
+    // Total reveal
+    document.getElementById('total-reveal').classList.add('visible');
+    countUp(document.getElementById('amt-total'), p.total, 1100);
+
+    // Progress bar after reveal
+    await delay(300);
+    document.getElementById('progress-bar').style.width = percent + '%';
+
+    await delay(600);
+
+    // Footer
+    document.getElementById('detail-footer').classList.add('visible');
+  }
+</script>
+</body>
+  </html>
